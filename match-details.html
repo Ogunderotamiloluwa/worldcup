@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match Details - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .match-hero {
+      background: linear-gradient(135deg, #FF6B6B 0%, #FF8E72 100%);
+      background-size: 200% 200%;
+      animation: gradient-shift 10s ease infinite;
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px rgba(255, 107, 107, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .match-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes gradient-shift {
+      0%, 100% {
+        background-position: 0% 50%;
+      }
+      50% {
+        background-position: 100% 50%;
+      }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-30px); }
+    }
+
+    .match-hero h1 {
+      color: white;
+      margin-bottom: 1rem;
+      font-size: 2.5rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      animation: slideInDown 0.8s ease-out;
+    }
+
+    .match-content {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .seats-section {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    body.dark-mode .seats-section {
+      background: #2C2C2E;
+    }
+
+    .cart-summary {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+      border: 2px solid rgba(0, 122, 255, 0.1);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 247, 255, 0.8) 100%);
+    }
+
+    body.dark-mode .cart-summary {
+      background: linear-gradient(135deg, #1A1F3A 0%, #141A2F 100%);
+      border-color: rgba(0, 122, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 122, 255, 0.15);
+    }
+
+
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem;
+      margin: 0.5rem -0.5rem;
+      border-radius: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+    }
+
+    .cart-item:hover {
+      background: rgba(0, 122, 255, 0.05);
+      padding-left: 1.5rem;
+    }
+
+    body.dark-mode .cart-item:hover {
+      background: rgba(0, 122, 255, 0.1);
+    }
+
+    body.dark-mode .cart-item {
+      border-bottom-color: #545456;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-label {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .cart-value {
+      font-weight: 700;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cart-total {
+      margin-top: 1rem;
+      padding: 1.5rem;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+      border: 2px solid transparent;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .cart-total:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 122, 255, 0.3);
+    }
+
+    .cart-total-label {
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    .cart-total-amount {
+      color: #50E3C2;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .cart-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .cart-btn {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      width: 100%;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cart-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+      pointer-events: none;
+    }
+
+    .cart-btn:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .cart-btn-primary {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      box-shadow: 0 4px 16px rgba(52, 199, 89, 0.3);
+    }
+
+    .cart-btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(52, 199, 89, 0.4);
+      background: linear-gradient(135deg, #30B84A 0%, #45D4B8 100%);
+    }
+
+    .cart-btn-primary:active {
+      transform: translateY(-1px);
+    }
+
+    .cart-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .cart-btn-secondary {
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .cart-btn-secondary:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 122, 255, 0.3);
+    }
+
+    .seat-item-in-cart {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin: 0.3rem 0;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    body.dark-mode .seat-item-in-cart {
+      background: #3A3A3C;
+      border-color: #545456;
+    }
+
+    .seat-item-in-cart:hover {
+      background: rgba(0, 122, 255, 0.05);
+      border-color: var(--primary);
+    }
+
+    body.dark-mode .seat-item-in-cart:hover {
+      background: rgba(0, 122, 255, 0.1);
+    }
+
+    .seat-item-content {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex: 1;
+    }
+
+    .seat-item-number {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 60px;
+    }
+
+    .seat-item-section {
+      color: var(--text-light);
+      font-size: 0.85rem;
+      flex: 1;
+    }
+
+    .seat-item-price {
+      font-weight: 700;
+      color: var(--success);
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .seat-delete-btn {
+      background: rgba(255, 59, 48, 0.2);
+      color: #FF3B30;
+      border: none;
+      border-radius: 4px;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .seat-delete-btn:hover {
+      background: rgba(255, 59, 48, 0.3);
+      transform: scale(1.05);
+    }
+
+    .seat-delete-btn:active {
+      transform: scale(0.95);
+    }
+
+    .seat-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    body.dark-mode .seat-legend {
+      background: #424245;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .legend-seat {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #ddd;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+    }
+
+    .legend-seat.available {
+      background: white;
+      border-color: #007AFF;
+    }
+
+    .legend-seat.selected {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    .legend-seat.sold {
+      background: #E8E8E8;
+      border-color: #ccc;
+    }
+
+    .seat-grid-container {
+      margin-top: 2rem;
+    }
+
+    .screen-label {
+      text-align: center;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      padding: 1rem;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      color: var(--primary);
+      border-radius: 8px;
+    }
+
+    .match-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+      background: var(--light);
+      padding: 1.5rem;
+      border-radius: 12px;
+    }
+
+    body.dark-mode .match-info-grid {
+      background: #424245;
+    }
+
+    .info-box {
+      text-align: center;
+    }
+
+    .info-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 0.3rem;
+    }
+
+    .info-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    @media (max-width: 1200px) {
+      .match-content {
+        grid-template-columns: 1fr 340px;
+        gap: 1.5rem;
+      }
+
+      .cart-summary {
+        position: sticky;
+        top: 10px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .match-content {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-summary {
+        position: static;
+        margin-top: 1rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .match-hero {
+        padding: 2rem 1rem;
+      }
+
+      .match-hero h1 {
+        font-size: 1.8rem;
+      }
+
+      .match-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .seat-legend {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Seat Styling */
+    .seat-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .seat-section h4 {
+      margin-bottom: 1rem !important;
+    }
+
+    .seat-map {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .seat {
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      background: white;
+      color: black;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #007AFF;
+      background: #f0f7ff;
+    }
+
+    body.dark-mode .seat {
+      background: #1a3a52;
+      color: white;
+    }
+
+    .seat:hover:not(.seat-booked) {
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+    }
+
+    .seat-available {
+      background: white;
+      border-color: #007AFF;
+      color: black;
+    }
+
+    body.dark-mode .seat-available {
+      background: #1a3a52;
+      color: white;
+    }
+
+    .seat-available:hover {
+      background: #007AFF;
+      color: white;
+      transform: scale(1.15);
+    }
+
+    .seat-selected {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      border-color: var(--success);
+      color: white;
+      font-weight: 700;
+    }
+
+    .seat-selected:hover {
+      transform: scale(1.15);
+      box-shadow: 0 6px 16px rgba(52, 199, 89, 0.4);
+    }
+
+    .seat-booked {
+      background: #E8E8E8;
+      border-color: #999;
+      color: #999;
+      cursor: not-allowed;
+    }
+
+    body.dark-mode .seat-booked {
+      background: #3a3a3a;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    @keyframes updatePulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .update-pulse {
+      animation: updatePulse 0.4s ease-out;
+    }
+
+    .floating-cart-btn {
+      display: none;
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 50px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 8px 24px rgba(52, 199, 89, 0.4);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .floating-cart-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(52, 199, 89, 0.5);
+    }
+
+    .floating-cart-btn.show {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .cart-badge {
+      background: #FF3B30;
+      color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.75rem;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .floating-cart-btn {
+        bottom: 20px;
+        right: 20px;
+        padding: 12px 18px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="match-hero" id="match-hero">
+      <h1>🎫 Select Your Seats</h1>
+      <p id="match-title"></p>
+    </section>
+
+    <!-- Floating Cart Button -->
+    <button id="floating-cart-btn" class="floating-cart-btn" onclick="scrollToCart()">
+      🛒 View Cart <span class="cart-badge" id="cart-item-count">0</span>
+    </button>
+
+    <!-- Match Details and Seat Selection -->
+    <section class="section">
+      <!-- Match Info -->
+      <div class="match-info-grid" id="match-info"></div>
+
+      <!-- Seats and Cart -->
+      <div class="match-content">
+        <!-- Seats Section -->
+        <div class="seats-section">
+          <h2>🎪 Available Seats</h2>
+          
+          <!-- Legend -->
+          <div class="seat-legend">
+            <div class="legend-item">
+              <div class="legend-seat available">✓</div>
+              <span>Available</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-seat selected">✓</div>
+              <span>Selected</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-seat sold">✗</div>
+              <span>Sold</span>
+            </div>
+          </div>
+
+          <!-- Screen -->
+          <div class="screen-label">🎬 SCREEN 🎬</div>
+
+          <!-- Seat Grid -->
+          <div class="seat-grid-container" id="seat-container"></div>
+        </div>
+
+        <!-- Cart Summary Sidebar -->
+        <div class="cart-summary">
+          <h3>🛒 Your Cart</h3>
+          <div id="cart-summary-display">
+            <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+              <p>Select seats to add to cart</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <input type="text" id="register-name" placeholder="Full Name" required>
+        <input type="email" id="register-email" placeholder="Email" required>
+        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="openLoginModal()">Login here</a></p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seats.js"></script>
+
+  <script>
+    // Override updateCartDisplay for match-details cart sidebar
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      updateAuthUI();  // Ensure auth UI updates
+      initModalClosers();
+      displayMatchDetails();
+      initCartBadge();  // Initialize cart badge
+      
+      // Update floating cart button on scroll
+      window.addEventListener('scroll', updateFloatingCartButtonVisibility);
+    });
+
+    function getMatchIdFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      return parseInt(params.get('id'));
+    }
+
+    function displayMatchDetails() {
+      const matchId = getMatchIdFromURL();
+      const match = getMatch(matchId);
+      const stadium = getStadium(match.stadiumId);
+      const availableSeats = getAvailableSeatCount(matchId);
+
+      if (!match) {
+        document.getElementById('match-title').innerHTML = '<p>Match not found</p>';
+        return;
+      }
+
+      // Update hero
+      document.getElementById('match-title').innerHTML = `${match.homeTeam} <strong>VS</strong> ${match.awayTeam}`;
+
+      // Update match info
+      const infoHtml = `
+        <div class="info-box">
+          <div class="info-label">Date</div>
+          <div class="info-value">${formatDate(match.date)}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Time</div>
+          <div class="info-value">${formatTime(match.time)}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Stadium</div>
+          <div class="info-value">${stadium.name}</div>
+        </div>
+        <div class="info-box">
+          <div class="info-label">Available</div>
+          <div class="info-value">${availableSeats} seats</div>
+        </div>
+      `;
+      document.getElementById('match-info').innerHTML = infoHtml;
+
+      // Display seats
+      displaySeats(matchId, 'seat-container');
+      updateCartDisplayForMatch(matchId);
+    }
+
+    function scrollToCart() {
+      const cartElement = document.querySelector('.cart-summary');
+      if (cartElement) {
+        cartElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateFloatingCartButtonVisibility() {
+      const cartSummary = document.querySelector('.cart-summary');
+      const floatingBtn = document.getElementById('floating-cart-btn');
+      const cartItemCount = document.getElementById('cart-item-count');
+      
+      if (!cartSummary || !floatingBtn) return;
+      
+      const cartRect = cartSummary.getBoundingClientRect();
+      const matchId = getMatchIdFromURL();
+      const seats = getSeats(matchId);
+      const selectedSeats = seats.filter(s => s.status === 'selected');
+      
+      // Show button if cart is not visible on screen and there are selected seats
+      if (cartRect.top > window.innerHeight && selectedSeats.length > 0) {
+        floatingBtn.classList.add('show');
+        cartItemCount.textContent = selectedSeats.length;
+      } else {
+        floatingBtn.classList.remove('show');
+      }
+    }
+
+    // Custom cart display function for match-details cart sidebar
+    window.updateCartDisplay = function(matchId) {
+      updateCartDisplayForMatch(matchId);
+      updateFloatingCartButtonVisibility();
+    };
+
+    function updateCartDisplayForMatch(matchId) {
+      const seats = getSeats(matchId);
+      const match = getMatch(matchId);
+      
+      if (!seats || !match) return;
+      
+      const selectedSeats = seats.filter(s => s.status === 'selected');
+      const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+
+      const cartContainer = document.getElementById('cart-summary-display');
+      if (!cartContainer) return;
+
+      // Update navbar cart badge
+      const navbarBadge = document.getElementById('navbar-cart-badge');
+      if (navbarBadge) {
+        navbarBadge.textContent = selectedSeats.length;
+        navbarBadge.style.display = selectedSeats.length > 0 ? 'flex' : 'flex';
+      }
+
+      // Update floating cart badge
+      const cartItemCount = document.getElementById('cart-item-count');
+      if (cartItemCount) {
+        cartItemCount.textContent = selectedSeats.length;
+      }
+
+      if (selectedSeats.length === 0) {
+        cartContainer.innerHTML = `
+          <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+            <p>📭 Select seats to add to cart</p>
+          </div>
+        `;
+        updateFloatingCartButtonVisibility();
+        return;
+      }
+
+      let html = '';
+      selectedSeats.forEach(seat => {
+        html += `
+          <div class="seat-item-in-cart">
+            <div class="seat-item-content">
+              <div class="seat-item-number">Row ${seat.row}-${seat.col}</div>
+              <div class="seat-item-section">${seat.section}</div>
+            </div>
+            <div class="seat-item-price">${formatCurrency(seat.price)}</div>
+            <button class="seat-delete-btn" onclick="deleteCartItemFromMatch(${matchId}, ${seat.id}); return false;">Delete</button>
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="cart-item">
+          <span class="cart-label">Total Seats:</span>
+          <span class="cart-value">${selectedSeats.length}</span>
+        </div>
+        <div class="cart-total">
+          <span>Total: ${formatCurrency(totalPrice)}</span>
+        </div>
+        <div class="cart-buttons">
+          <button class="cart-btn cart-btn-primary" onclick="proceedToPayment(${matchId})">
+            ✓ Proceed to Cart
+          </button>
+          <button class="cart-btn cart-btn-secondary" onclick="clearCartItems(${matchId})">
+            🗑️ Clear All
+          </button>
+        </div>
+      `;
+
+      cartContainer.innerHTML = html;
+      updateFloatingCartButtonVisibility();
+    }
+
+    window.deleteCartItemFromMatch = function(matchId, seatId) {
+      const seats = getSeats(matchId);
+      const seat = seats.find(s => s.id === seatId);
+      
+      if (seat && seat.status === 'selected') {
+        seat.status = 'available';
+        updateSeats(matchId, seats);
+        displaySeats(matchId, 'seat-container');
+        updateCartDisplayForMatch(matchId);
+        showToast('Seat removed from cart', 'success');
+      }
+    };
+
+    window.clearCartItems = function(matchId) {
+      if (!confirm('Clear all selected seats?')) return;
+      
+      const seats = getSeats(matchId);
+      seats.forEach(s => {
+        if (s.status === 'selected') {
+          s.status = 'available';
+        }
+      });
+      // Use the updateSeats from data.js (not the local one)
+      const seatsData = JSON.parse(localStorage.getItem('seats') || '{}');
+      seatsData[matchId] = seats;
+      localStorage.setItem('seats', JSON.stringify(seatsData));
+      
+      displaySeats(matchId, 'seat-container');
+      updateCartDisplayForMatch(matchId);
+      showToast('Cart cleared', 'info');
+    };
+
+    window.proceedToPayment = function(matchId) {
+      const seats = getSeats(matchId);
+      const match = getMatch(matchId);
+      const selectedSeats = seats.filter(s => s.status === 'selected');
+
+      if (selectedSeats.length === 0) {
+        showToast('Please select at least one seat', 'error');
+        return;
+      }
+
+      // Check if user is logged in
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        showToast('Please login or register first', 'error');
+        // Ensure modals exist on this page
+        ensureAuthModals();
+        // Store the intended booking data for after login
+        const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+        const bookingData = {
+          matchId: matchId,
+          seatIds: selectedSeats.map(s => s.id),
+          totalPrice: totalPrice
+        };
+        sessionStorage.setItem('pendingBooking', JSON.stringify(bookingData));
+        openLoginModal();
+        return;
+      }
+
+      // Store booking data in session
+      const totalPrice = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+      const bookingData = {
+        matchId: matchId,
+        seatIds: selectedSeats.map(s => s.id),
+        totalPrice: totalPrice
+      };
+      
+      sessionStorage.setItem('pendingBooking', JSON.stringify(bookingData));
+      window.location.href = 'cart-summary.html';
+    };
+  </script>
+</body>
+</html>

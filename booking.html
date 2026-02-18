@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking & Payment - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    // FORCE CLEAR CACHE ON EVERY LOAD
+    // This version number MUST change every time we update the file
+    const BOOKING_PAGE_VERSION = "2025-02-14-v99";
+    const lastVersion = localStorage.getItem('bookingPageVersion');
+    
+    if (lastVersion !== BOOKING_PAGE_VERSION) {
+      console.log('Version changed from', lastVersion, 'to', BOOKING_PAGE_VERSION);
+      localStorage.setItem('bookingPageVersion', BOOKING_PAGE_VERSION);
+      // Clear ALL session and local storage
+      sessionStorage.clear();
+      localStorage.clear();
+      localStorage.setItem('bookingPageVersion', BOOKING_PAGE_VERSION);
+      // Force reload
+      location.reload(true);
+    }
+    
+    // Additional cache busting
+    if (document.location.protocol === 'file:') {
+      // For file:// protocol, disable caching completely
+      if (window.applicationCache) {
+        window.applicationCache.update();
+      }
+    }
+  </script>
+  <style>
+    .booking-hero {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+    }
+
+    .booking-hero h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .booking-container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .summary-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 20px;
+    }
+
+    body.dark-mode .summary-card {
+      background: #2C2C2E;
+    }
+
+    .payment-form-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    body.dark-mode .payment-form-card {
+      background: #2C2C2E;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      background: white;
+      color: black;
+    }
+
+    body.dark-mode .form-group input,
+    body.dark-mode .form-group select {
+      background: #3A3A3C;
+      color: white;
+      border-color: #545456;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.dark-mode .summary-item {
+      border-bottom-color: #545456;
+    }
+
+    .summary-item:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .summary-card p {
+      color: var(--text);
+      margin: 0.5rem 0;
+    }
+
+    .summary-card strong {
+      color: var(--text);
+    }
+
+    .seat-row-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      color: #333;
+    }
+
+    body.dark-mode .seat-row-item {
+      background: #3A3A3C;
+      border-color: #545456;
+      color: #fff;
+    }
+
+    .seat-row-item span {
+      color: inherit;
+    }
+
+    .total-amount {
+      font-size: 1.8rem;
+      color: var(--success);
+      font-weight: 700;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--border);
+    }
+
+    body.dark-mode .total-amount {
+      border-top-color: #545456;
+    }
+
+    .confirmation-success {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      padding: 2rem;
+      border-radius: 16px;
+      text-align: center;
+      animation: slideDown 0.5s ease-out;
+    }
+
+    .ticket-info {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+      color: black;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .confirmation-success h2 {
+      margin: 0 0 1rem 0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .booking-container {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .button-group {
+        flex-direction: column;
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .payment-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .payment-method {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1.5rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    body.dark-mode .payment-method {
+      background: #2C2C2E;
+      border-color: #545456;
+    }
+
+    .payment-method:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .payment-method.active {
+      background: linear-gradient(135deg, #007AFF 0%, #5AC8FA 100%);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 6px 20px rgba(0, 122, 255, 0.3);
+    }
+
+    .method-icon {
+      font-size: 2rem;
+    }
+
+    .method-name {
+      font-size: 0.85rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="booking-hero">
+      <h1>🎫 Complete Your Booking</h1>
+      <p>Secure payment for your World Cup 2026 tickets</p>
+    </section>
+
+    <!-- DEBUG INFO -->
+    <div id="debug-info" style="background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 8px; margin: 1rem 0; display: none;">
+      <h4 style="margin-top: 0; color: #856404;">Debug Info:</h4>
+      <pre id="debug-content" style="background: white; padding: 0.5rem; border-radius: 4px; overflow: auto; font-size: 0.85rem; color: #333;"></pre>
+    </div>
+
+    <section class="section">
+      <div id="booking-form">
+        <div class="booking-container">
+          <!-- Payment Form -->
+          <div class="payment-form-card">
+            <h2>💳 Select Payment Method</h2>
+            
+            <!-- Payment Method Selection -->
+            <div class="payment-methods">
+              <button class="payment-method active" onclick="selectPaymentMethod('card')">
+                <span class="method-icon">💳</span>
+                <span class="method-name">Credit/Debit Card</span>
+              </button>
+              <button class="payment-method" onclick="selectPaymentMethod('paypal')">
+                <span class="method-icon">🅿️</span>
+                <span class="method-name">PayPal</span>
+              </button>
+              <button class="payment-method" onclick="selectPaymentMethod('google')">
+                <span class="method-icon">🔵</span>
+                <span class="method-name">Google Pay</span>
+              </button>
+              <button class="payment-method" onclick="selectPaymentMethod('apple')">
+                <span class="method-icon">🍎</span>
+                <span class="method-name">Apple Pay</span>
+              </button>
+            </div>
+
+            <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border);">
+
+            <!-- Card Payment Form -->
+            <form id="payment-form" onsubmit="processPayment(event)">
+              <div id="card-form" style="display: block;">
+                <h3>💳 Card Details</h3>
+                <div class="form-group">
+                  <label for="card-holder">Cardholder Name</label>
+                  <input type="text" id="card-holder" placeholder="John Doe">
+                </div>
+
+                <div class="form-group">
+                  <label for="card-number">Card Number</label>
+                  <input type="text" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="expiry">Expiry Date (MM/YY)</label>
+                    <input type="text" id="expiry" placeholder="12/25" maxlength="5">
+                  </div>
+                  <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input type="text" id="cvv" placeholder="123" maxlength="4">
+                  </div>
+                </div>
+              </div>
+
+              <!-- PayPal Form -->
+              <div id="paypal-form" style="display: none;">
+                <h3>🅿️ PayPal Details</h3>
+                <div class="form-group">
+                  <label for="paypal-email">PayPal Email</label>
+                  <input type="email" id="paypal-email" placeholder="your.email@paypal.com">
+                </div>
+                <div style="padding: 1rem; background: rgba(0, 122, 255, 0.1); border-radius: 8px; margin: 1rem 0;">
+                  <p style="margin: 0; font-size: 0.9rem;">You will be redirected to PayPal to complete the payment securely.</p>
+                </div>
+              </div>
+
+              <!-- Google Pay Form -->
+              <div id="google-form" style="display: none;">
+                <h3>🔵 Google Pay</h3>
+                <div style="padding: 2rem; background: rgba(0, 122, 255, 0.1); border-radius: 8px; text-align: center;">
+                  <p style="margin: 0; font-size: 1rem; font-weight: 600;">Click "Process Payment" to pay with Google Pay</p>
+                </div>
+              </div>
+
+              <!-- Apple Pay Form -->
+              <div id="apple-form" style="display: none;">
+                <h3>🍎 Apple Pay</h3>
+                <div style="padding: 2rem; background: rgba(0, 122, 255, 0.1); border-radius: 8px; text-align: center;">
+                  <p style="margin: 0; font-size: 1rem; font-weight: 600;">Click "Process Payment" to pay with Apple Pay</p>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-top: 2rem;">
+                <label>
+                  <input type="checkbox" id="terms-checkbox"> I agree to the terms and conditions
+                </label>
+              </div>
+
+              <div class="button-group">
+                <button type="submit" class="btn-primary" id="process-btn">🔒 Process Payment</button>
+                <button type="button" onclick="goToMatches()" class="btn-secondary">← Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div id="confirmation-container"></div>
+    </section>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seats.js"></script>
+  <script src="js/booking.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Don't require login here - allow login from booking page
+      checkAuth();
+      updateAuthUI();  // Ensure auth UI updates
+      
+      // Ensure auth modals are available (in case they were injected dynamically)
+      if (typeof ensureAuthModals === 'function') {
+        ensureAuthModals();
+      }
+      
+      initModalClosers();  // Enable modal close functionality
+      
+      // DEBUG: Show session storage content
+      const pendingBooking = sessionStorage.getItem('pendingBooking');
+      const debugContent = document.getElementById('debug-content');
+      const debugInfo = document.getElementById('debug-info');
+      
+      debugContent.textContent = `SessionStorage 'pendingBooking':\n${pendingBooking ? JSON.stringify(JSON.parse(pendingBooking), null, 2) : 'NULL or EMPTY'}`;
+      debugInfo.style.display = 'block';
+      
+      console.log('📦 Booking Page Loaded');
+      console.log('Booking data from sessionStorage:', pendingBooking);
+      
+      // Cart summary removed
+      initCartBadge();  // Initialize cart badge
+    });
+
+    function displayBookingSummary() {
+      // CART REMOVED - NOTHING TO DISPLAY
+    }
+
+    window.deleteCartSeat = function(e, matchId, seatId) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      if (!confirm('Remove this seat from cart?')) {
+        return false;
+      }
+      
+      let data = sessionStorage.getItem('pendingBooking');
+      if (!data) {
+        alert('No booking found');
+        return false;
+      }
+      
+      let booking = JSON.parse(data);
+      booking.seatIds = booking.seatIds.filter(id => id !== seatId);
+      
+      if (booking.seatIds.length === 0) {
+        sessionStorage.removeItem('pendingBooking');
+        window.location.href = 'matches.html';
+        return false;
+      }
+      
+      const seats = getSeats(matchId);
+      booking.totalPrice = 0;
+      booking.seatIds.forEach(id => {
+        const s = seats.find(seat => seat.id === id);
+        if (s) booking.totalPrice += s.price;
+      });
+      
+      sessionStorage.setItem('pendingBooking', JSON.stringify(booking));
+      window.location.reload();
+      return false;
+    };
+
+    function goToMatches() {
+      sessionStorage.removeItem('pendingBooking');
+      window.location.href = 'matches.html';
+    }
+  </script>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <input type="text" id="register-name" placeholder="Full Name" required>
+        <input type="email" id="register-email" placeholder="Email" required>
+        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="openLoginModal()">Login here</a></p>
+    </div>
+  </div>
+</body>
+</html>

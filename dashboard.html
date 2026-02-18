@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    .dashboard-hero {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+    }
+
+    .dashboard-hero h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    body.dark-mode .profile-card {
+      background: #2C2C2E;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin: auto;
+    }
+
+    .profile-info h2 {
+      margin-top: 0;
+    }
+
+    .profile-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-item:last-child {
+      border-bottom: none;
+    }
+
+    .profile-label {
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .bookings-table {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      overflow-x: auto;
+    }
+
+    body.dark-mode .bookings-table {
+      background: #2C2C2E;
+    }
+
+    .booking-row {
+      display: grid;
+      grid-template-columns: 2fr 2fr 1fr 1fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    body.dark-mode .booking-row {
+      border-bottom-color: #545456;
+    }
+
+    .booking-row:last-child {
+      border-bottom: none;
+    }
+
+    .booking-row.header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .booking-match {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .booking-price {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-completed {
+      background: rgba(52, 199, 89, 0.2);
+      color: var(--success);
+    }
+
+    .status-upcoming {
+      background: rgba(0, 122, 255, 0.2);
+      color: var(--primary);
+    }
+
+    .booking-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .action-btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .action-btn-primary:hover {
+      background: #0051D5;
+    }
+
+    .action-btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .action-btn-danger:hover {
+      background: #E31E1E;
+    }
+
+    @media (max-width: 768px) {
+      .profile-card {
+        grid-template-columns: 1fr;
+      }
+
+      .booking-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="dashboard-hero">
+      <h1>📊 Your Dashboard</h1>
+      <p>Manage your bookings and tickets</p>
+    </section>
+
+    <section class="section">
+      <!-- User Profile -->
+      <div class="profile-card">
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <div class="profile-avatar">👤</div>
+        </div>
+        <div class="profile-info">
+          <h2 id="user-name">User Profile</h2>
+          <div id="user-profile" style="margin-top: 1rem;">
+            <!-- Populated by JavaScript -->
+          </div>
+        </div>
+      </div>
+
+      <!-- My Bookings -->
+      <h2 style="margin-top: 2rem; margin-bottom: 1rem;">📋 My Bookings</h2>
+      <div class="bookings-table">
+        <div id="bookings-container">
+          <p style="padding: 2rem; text-align: center; color: var(--text-light);">Loading your bookings...</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div id="qr-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🎫 Ticket QR Code</h2>
+        <button class="modal-close" onclick="closeQRModal()">&times;</button>
+      </div>
+      <div id="qr-code-container" style="text-align: center; padding: 2rem;">
+        <!-- QR code generated here -->
+      </div>
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button onclick="downloadTicketQR()" class="btn-primary">Download QR Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      initModalClosers();
+      displayUserDashboard();
+    });
+
+    function displayUserDashboard() {
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      document.getElementById('user-name').textContent = currentUser.name + "'s Dashboard";
+
+      // Display user info
+      const profileHtml = `
+        <div class="profile-item">
+          <span class="profile-label">Email:</span>
+          <span>${currentUser.email}</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-label">Name:</span>
+          <span>${currentUser.name}</span>
+        </div>
+        <div class="profile-item">
+          <span class="profile-label">Account Type:</span>
+          <span>${currentUser.role === 'admin' ? '⭐ Admin' : '👤 User'}</span>
+        </div>
+      `;
+      document.getElementById('user-profile').innerHTML = profileHtml;
+
+      // Display bookings
+      const bookings = getBookingsByUser(currentUser.id);
+      const container = document.getElementById('bookings-container');
+
+      if (bookings.length === 0) {
+        container.innerHTML = '<p style="padding: 2rem; text-align: center; color: var(--text-light);">No bookings yet. <a href="matches.html">Browse matches</a> to book your first ticket!</p>';
+        return;
+      }
+
+      let html = '<div class="booking-row header"><div>Match</div><div>Date & Time</div><div>Seats</div><div>Price</div><div>Actions</div></div>';
+
+      bookings.forEach(booking => {
+        const match = getMatch(booking.matchId);
+        if (!match) return;
+
+        html += `
+          <div class="booking-row">
+            <div class="booking-match">${match.homeTeam} vs ${match.awayTeam}</div>
+            <div>${formatDate(match.date)} • ${formatTime(match.time)}</div>
+            <div>${booking.seatIds.length} seat(s)</div>
+            <div class="booking-price">${formatCurrency(booking.totalPrice)}</div>
+            <div class="booking-actions">
+              <button class="action-btn action-btn-primary" onclick="viewQRCode('${booking.id}')">🎫 QR</button>
+              <button class="action-btn action-btn-primary" onclick="downloadTicket('${booking.id}')">⬇️ Download</button>
+              <button class="action-btn action-btn-danger" onclick="cancelBooking('${booking.id}')">✕ Cancel</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function viewQRCode(bookingId) {
+      const booking = getBookings().find(b => b.id === bookingId);
+      if (!booking) return;
+
+      const container = document.getElementById('qr-code-container');
+      container.innerHTML = '';
+
+      const qrContent = `Booking ID: ${booking.id}\nMatch: ${getMatch(booking.matchId).homeTeam} vs ${getMatch(booking.matchId).awayTeam}\nSeats: ${booking.seatIds.length}`;
+
+      new QRCode(container, {
+        text: qrContent,
+        width: 200,
+        height: 200
+      });
+
+      document.getElementById('qr-modal').style.display = 'flex';
+    }
+
+    function closeQRModal() {
+      document.getElementById('qr-modal').style.display = 'none';
+    }
+
+    function downloadTicket(bookingId) {
+      const booking = getBookings().find(b => b.id === bookingId);
+      if (!booking) return;
+
+      const match = getMatch(booking.matchId);
+      const user = getCurrentUser();
+      const ticketContent = `
+WORLD CUP 2026 TICKET
+=======================
+Booking ID: ${booking.id}
+=======================
+Name: ${user.name}
+Email: ${user.email}
+=======================
+MATCH DETAILS
+Match: ${match.homeTeam} vs ${match.awayTeam}
+Date: ${formatDate(match.date)}
+Time: ${formatTime(match.time)}
+Stadium: ${getStadium(match.stadiumId).name}
+=======================
+SEAT INFORMATION
+Number of Seats: ${booking.seatIds.length}
+Seat IDs: ${booking.seatIds.join(', ')}
+Total Price: ${formatCurrency(booking.totalPrice)}
+=======================
+BOOKING DATE: ${new Date(booking.bookingDate).toLocaleString()}
+=======================
+Present this ticket at the stadium entrance.
+      `;
+
+      const element = document.createElement('a');
+      element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(ticketContent));
+      element.setAttribute('download', `ticket-${booking.id}.txt`);
+      element.style.display = 'none';
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+
+      showToast('Ticket downloaded successfully!', 'success');
+    }
+
+    function cancelBooking(bookingId) {
+      if (confirm('Are you sure you want to cancel this booking? You will lose your seats.')) {
+        const booking = getBookings().find(b => b.id === bookingId);
+        if (!booking) return;
+
+        const seats = getSeats(booking.matchId);
+        booking.seatIds.forEach(seatId => {
+          const seat = seats.find(s => s.id === seatId);
+          if (seat) seat.status = 'available';
+        });
+
+        updateSeats(booking.matchId, seats);
+        deleteBooking(bookingId);
+
+        showToast('Booking cancelled successfully!', 'success');
+        displayUserDashboard();
+      }
+    }
+
+    function downloadTicketQR() {
+      const qrCanvas = document.querySelector('#qr-code-container canvas');
+      if (qrCanvas) {
+        const link = document.createElement('a');
+        link.href = qrCanvas.toDataURL();
+        link.download = 'ticket-qr.png';
+        link.click();
+        showToast('QR Code downloaded!', 'success');
+      }
+    }
+  </script>
+</body>
+</html>
+      </div>
+      <div id="qr-container" style="display: flex; justify-content: center; padding: 2rem;"></div>
+      <p style="text-align: center; color: #666; font-size: 0.9rem;">
+        Show this QR code at the stadium entrance
+      </p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seats.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      requireLogin();
+      checkAuth();
+      initModalClosers();
+      displayProfile();
+      displayUserDashboard();
+    });
+
+    function displayProfile() {
+      const currentUser = getCurrentUser();
+      const container = document.getElementById('user-profile');
+
+      let html = `
+        <p><strong>Name:</strong> ${currentUser.name}</p>
+        <p><strong>Email:</strong> ${currentUser.email}</p>
+        <p><strong>Role:</strong> ${currentUser.role}</p>
+        <button onclick="logout()" class="btn-logout" style="margin-top: 1rem;">Logout</button>
+      `;
+
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

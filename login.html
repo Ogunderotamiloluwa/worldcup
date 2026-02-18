@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      min-height: calc(100vh - 80px);
+      padding: 2rem;
+    }
+
+    .auth-hero {
+      background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+      color: white;
+      padding: 3rem;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-hero h1 {
+      color: white;
+      margin-bottom: 1rem;
+      font-size: 2.5rem;
+    }
+
+    .auth-hero p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      line-height: 1.6;
+    }
+
+    .auth-form-card {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    body.dark-mode .auth-form-card {
+      background: #2C2C2E;
+    }
+
+    .auth-form-card h2 {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+
+    body.dark-mode .form-group input {
+      background: #3A3A3C;
+      color: white;
+      border-color: #545456;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-light);
+    }
+
+    .form-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      justify-content: space-between;
+    }
+
+    .form-checkbox input {
+      width: auto;
+    }
+
+    .form-checkbox .forgot-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .form-checkbox .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .auth-button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .auth-button-primary {
+      background: linear-gradient(135deg, #007AFF 0%, #5856D6 100%);
+      color: white;
+    }
+
+    .auth-button-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 122, 255, 0.4);
+    }
+
+    .demo-accounts {
+      background: rgba(0, 122, 255, 0.1);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 1.5rem 0;
+      font-size: 0.9rem;
+    }
+
+    .demo-account {
+      margin: 0.5rem 0;
+    }
+
+    .demo-account code {
+      background: rgba(0,0,0,0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    body.dark-mode .demo-accounts {
+      background: rgba(0, 122, 255, 0.2);
+    }
+
+    body.dark-mode .demo-account code {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .auth-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--text-light);
+    }
+
+    .auth-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-link a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .auth-container {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 1rem;
+      }
+
+      .auth-hero {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode();">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Auth Container -->
+  <div class="auth-container">
+    <!-- Hero Section -->
+    <div class="auth-hero">
+      <h1>Welcome Back! 👋</h1>
+      <p>Sign in to your account to manage your bookings and favorites.</p>
+      <p style="margin-top: 2rem; font-size: 0.95rem;">
+        🎫 View your tickets<br>
+        ❤️ Access your favorites<br>
+        📋 Manage bookings<br>
+        ⚙️ Account settings
+      </p>
+    </div>
+
+    <!-- Login Form -->
+    <div class="auth-form-card">
+      <h2>Sign In</h2>
+      <form id="login-form" onsubmit="handleLoginPage(event)">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="john@example.com" required>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required>
+        </div>
+
+        <div class="form-checkbox">
+          <label>
+            <input type="checkbox" id="remember-me">
+            Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="auth-button auth-button-primary">Sign In</button>
+      </form>
+
+      <!-- Demo Accounts -->
+      <div class="demo-accounts">
+        <strong>Demo Accounts:</strong>
+        <div class="demo-account">
+          User: <code>user@example.com</code> / <code>user123</code>
+        </div>
+        <div class="demo-account">
+          Admin: <code>admin@example.com</code> / <code>admin123</code>
+        </div>
+      </div>
+
+      <div class="auth-link">
+        Don't have an account? <a href="signup.html">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      initDarkMode();
+    });
+
+    function handleLoginPage(event) {
+      event.preventDefault();
+
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      const rememberMe = document.getElementById('remember-me').checked;
+
+      if (login(email, password)) {
+        if (rememberMe) {
+          localStorage.setItem('rememberMe', 'true');
+        }
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 1000);
+      }
+    }
+
+    // Auto-fill remember me
+    window.addEventListener('load', function() {
+      if (localStorage.getItem('rememberMe') === 'true') {
+        const currentUser = getCurrentUser();
+        if (currentUser) {
+          window.location.href = 'dashboard.html';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

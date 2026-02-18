@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>World Cup 2026 - Book Your Dream Match Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Enhanced Hero Section */
+    .hero-advanced {
+      background: linear-gradient(135deg, #007AFF 0%, #0051D5 50%, #667eea 100%);
+      color: white;
+      padding: 6rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heroSlideIn 0.8s ease-out;
+    }
+
+    .hero-advanced::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    .hero-advanced h1 {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      margin-bottom: 1rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      animation: slideDown 0.8s ease-out;
+    }
+
+    .hero-advanced p {
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      margin-bottom: 2rem;
+      opacity: 0.95;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      animation: slideDown 0.8s ease-out 0.1s backwards;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: slideDown 0.8s ease-out 0.2s backwards;
+    }
+
+    .btn-hero {
+      padding: 16px 32px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .btn-hero-primary {
+      background: white;
+      color: #007AFF;
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .btn-hero-secondary {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 2px solid white;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255,255,255,0.3);
+      transform: translateY(-3px);
+    }
+
+    /* Stats Section */
+    .stats-section {
+      background: linear-gradient(135deg, #F2F2F7 0%, #FFFFFF 100%);
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: -3rem auto 0;
+      position: relative;
+      z-index: 10;
+    }
+
+    body.dark-mode .stats-section {
+      background: linear-gradient(135deg, #1C1C1E 0%, #2C2C2E 100%);
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #007AFF, #667eea);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* Feature Cards */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    body.dark-mode .feature-card {
+      background: #2C2C2E;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+      border-color: #007AFF;
+    }
+
+    .feature-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .feature-card h3 {
+      margin: 1rem 0;
+      color: var(--text);
+    }
+
+    .feature-card p {
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, #007AFF 0%, #667eea 100%);
+      color: white;
+      padding: 4rem 2rem;
+      text-align: center;
+      border-radius: 20px;
+      margin: 4rem 2rem;
+      box-shadow: 0 8px 32px rgba(0,122,255,0.3);
+    }
+
+    .cta-section h2 {
+      color: white;
+      margin-bottom: 1rem;
+    }
+
+    /* Testimonials */
+    .testimonials-section {
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .testimonial-card {
+      background: white;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      border-left: 4px solid #007AFF;
+    }
+
+    body.dark-mode .testimonial-card {
+      background: #2C2C2E;
+    }
+
+    .testimonial-stars {
+      color: #FF9500;
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+    }
+
+    .testimonial-text {
+      margin-bottom: 1rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* How It Works */
+    .how-it-works {
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .steps-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .step-box {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      position: relative;
+      counter-increment: step-counter;
+    }
+
+    body.dark-mode .step-box {
+      background: #2C2C2E;
+    }
+
+    .step-number {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #007AFF, #667eea);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+    }
+
+    .step-box h3 {
+      margin-top: 1.5rem;
+      color: var(--text);
+    }
+
+    .step-box p {
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* Featured Matches Showcase */
+    .featured-section {
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      background: linear-gradient(135deg, rgba(0,122,255,0.05) 0%, rgba(102,126,234,0.05) 100%);
+      border-radius: 20px;
+    }
+
+    .featured-matches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .featured-match-card {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    body.dark-mode .featured-match-card {
+      background: #2C2C2E;
+    }
+
+    .featured-match-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0,122,255,0.2);
+    }
+
+    .match-image {
+      height: 200px;
+      background: linear-gradient(135deg, #007AFF 0%, #667eea 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+    }
+
+    .match-info {
+      padding: 1.5rem;
+    }
+
+    .match-teams {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .match-details {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+    }
+
+    .match-cta {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #007AFF;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .match-cta:hover {
+      background: #0051D5;
+      transform: translateX(3px);
+    }
+
+    /* Animations */
+    @keyframes heroSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scroll-reveal {
+      opacity: 0;
+      animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-advanced {
+        min-height: 70vh;
+        padding: 3rem 1rem;
+      }
+
+      .hero-advanced h1 {
+        font-size: 2rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .btn-hero {
+        width: 100%;
+      }
+
+      .stats-section {
+        grid-template-columns: repeat(2, 1fr);
+        margin: -2rem 1rem 0;
+      }
+
+      .cta-section {
+        margin: 2rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Enhanced Hero Section -->
+  <section class="hero-advanced">
+    <div class="hero-content">
+      <h1>⚽ Your World Cup 2026 Experience Awaits</h1>
+      <p>Get the best seats to witness history. Book tickets for all 64 matches across stunning stadiums worldwide.</p>
+      <div class="hero-buttons">
+        <button class="btn-hero btn-hero-primary" onclick="document.getElementById('featured-matches-section').scrollIntoView({behavior:'smooth'})">Browse Matches</button>
+        <button class="btn-hero btn-hero-secondary" onclick="openLoginModal()">Start Booking</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <div class="stat-item scroll-reveal">
+      <div class="stat-number">64</div>
+      <div class="stat-label">Total Matches</div>
+    </div>
+    <div class="stat-item scroll-reveal">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Stunning Stadiums</div>
+    </div>
+    <div class="stat-item scroll-reveal">
+      <div class="stat-number">12,800+</div>
+      <div class="stat-label">Total Seats</div>
+    </div>
+    <div class="stat-item scroll-reveal">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Seat Categories</div>
+    </div>
+  </section>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Features Section -->
+    <section class="section">
+      <h2 style="text-align: center; margin-bottom: 1rem;">Why Choose Us?</h2>
+      <div class="features-grid">
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">🎫</div>
+          <h3>Easy Booking</h3>
+          <p>Simple and intuitive ticket booking process. Select your seats and complete payment in minutes.</p>
+        </div>
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">💯</div>
+          <h3>Best Prices</h3>
+          <p>Competitive pricing with transparent cost breakdown. No hidden charges or surprise fees.</p>
+        </div>
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">📱</div>
+          <h3>Mobile Friendly</h3>
+          <p>Book from anywhere, anytime. Fully responsive design works perfectly on all devices.</p>
+        </div>
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">🔒</div>
+          <h3>Secure Payment</h3>
+          <p>Your payment information is safe with us. Encrypted and protected transactions.</p>
+        </div>
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">📧</div>
+          <h3>Instant Confirmation</h3>
+          <p>Get your QR code ticket instantly after booking. Download or save for later.</p>
+        </div>
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon">⭐</div>
+          <h3>Premium Seats</h3>
+          <p>Choose from VIP, Regular, or Economy sections. Every seat has a great view!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+      <h2 style="text-align: center; margin-bottom: 1rem;">How It Works</h2>
+      <div class="steps-container">
+        <div class="step-box scroll-reveal">
+          <div class="step-number">1</div>
+          <h3>Create Account</h3>
+          <p>Sign up with your email and create a secure account to get started.</p>
+        </div>
+        <div class="step-box scroll-reveal">
+          <div class="step-number">2</div>
+          <h3>Browse Matches</h3>
+          <p>Explore all 64 matches and find the one you want to attend.</p>
+        </div>
+        <div class="step-box scroll-reveal">
+          <div class="step-number">3</div>
+          <h3>Select Seats</h3>
+          <p>Choose your preferred seats from the interactive seat map.</p>
+        </div>
+        <div class="step-box scroll-reveal">
+          <div class="step-number">4</div>
+          <h3>Checkout</h3>
+          <p>Review your order and proceed to secure payment.</p>
+        </div>
+        <div class="step-box scroll-reveal">
+          <div class="step-number">5</div>
+          <h3>Get Tickets</h3>
+          <p>Receive your QR code ticket instantly via email.</p>
+        </div>
+        <div class="step-box scroll-reveal">
+          <div class="step-number">6</div>
+          <h3>Enjoy Match</h3>
+          <p>Show your ticket at the stadium and enjoy the match!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Matches -->
+    <section class="featured-section" id="featured-matches-section">
+      <h2 style="text-align: center;">Featured Matches</h2>
+      <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">Don't miss these exciting matchups!</p>
+      <div id="featured-matches" class="featured-matches"></div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section">
+      <h2 style="text-align: center;">What Our Fans Say</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card scroll-reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"Amazing experience! The seat selection was so easy and the whole process was smooth. Highly recommend!"</div>
+          <div class="testimonial-author">- Ahmed Hassan</div>
+        </div>
+        <div class="testimonial-card scroll-reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"Best ticket booking platform I've used. Great prices and instant confirmation. Will definitely book again!"</div>
+          <div class="testimonial-author">- Maria Garcia</div>
+        </div>
+        <div class="testimonial-card scroll-reveal">
+          <div class="testimonial-stars">★★★★★</div>
+          <div class="testimonial-text">"The mobile app is incredible! I booked my tickets on the go and got them instantly. 10/10!"</div>
+          <div class="testimonial-author">- James Smith</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+      <h2>Ready to Book Your Tickets?</h2>
+      <p>Don't wait! The best seats are going fast. Secure your spot now for the greatest football tournament on Earth.</p>
+      <button class="btn-hero btn-hero-primary" style="margin-top: 1.5rem;" onclick="openLoginModal()">Book Now</button>
+    </section>
+
+    <!-- Countdown Timer -->
+    <section class="section">
+      <h2 style="text-align: center;">Tournament Countdown</h2>
+      <div id="countdown" class="countdown"></div>
+    </section>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <input type="text" id="register-name" placeholder="Full Name" required>
+        <input type="email" id="register-email" placeholder="Email" required>
+        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="openLoginModal()">Login here</a></p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favorites.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      updateAuthUI();  // Ensure UI updates
+      initModalClosers();
+      displayCountdown();
+      displayFeaturedMatches();
+      setupScrollReveal();
+      initCartBadge();  // Initialize cart badge
+    });
+
+    function displayCountdown() {
+      const container = document.getElementById('countdown');
+      const updateCountdown = () => {
+        const now = new Date();
+        const target = new Date('2026-06-21');
+        const diff = target - now;
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / 1000 / 60) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+        
+        container.innerHTML = `
+          <div class="countdown">
+            <div class="countdown-item">
+              <div class="countdown-number">${days}</div>
+              <div class="countdown-label">Days</div>
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-number">${hours}</div>
+              <div class="countdown-label">Hours</div>
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-number">${minutes}</div>
+              <div class="countdown-label">Minutes</div>
+            </div>
+            <div class="countdown-item">
+              <div class="countdown-number">${seconds}</div>
+              <div class="countdown-label">Seconds</div>
+            </div>
+          </div>
+        `;
+      };
+      
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+
+    function displayFeaturedMatches() {
+      const container = document.getElementById('featured-matches');
+      const matches = getMatches().slice(0, 6);
+      
+      const gradients = [
+        'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+        'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+        'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+        'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+        'linear-gradient(135deg, #30cfd0 0%, #330867 100%)'
+      ];
+      
+      let html = '';
+      matches.forEach((match, index) => {
+        const stadium = getStadium(match.stadiumId);
+        const gradient = gradients[index % gradients.length];
+        const initials = (match.homeTeam.charAt(0) + match.awayTeam.charAt(0)).toUpperCase();
+        
+        html += `
+          <div class="featured-match-card">
+            <div class="match-image" style="background: ${gradient};">
+              <span style="font-size: 2.5rem; font-weight: 700; color: white; text-shadow: 0 2px 8px rgba(0,0,0,0.2);">${initials}</span>
+            </div>
+            <div class="match-info">
+              <div class="match-teams">${match.homeTeam} vs ${match.awayTeam}</div>
+              <div class="match-details">
+                <div>📅 ${formatDate(match.date)}</div>
+                <div>🕐 ${formatTime(match.time)}</div>
+                <div>📍 ${stadium.name}</div>
+              </div>
+              <a href="match-details.html?id=${match.id}" class="match-cta">Book Tickets →</a>
+            </div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+    }
+
+    function setupScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('scroll-reveal');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.scroll-reveal').forEach(el => {
+        observer.observe(el);
+      });
+    }
+  </script>
+</body>
+</html>

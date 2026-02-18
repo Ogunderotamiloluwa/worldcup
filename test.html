@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Test - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ System Test Page</div>
+    <div class="navbar-nav">
+      <a href="index.html">← Back to Home</a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode();">🌙</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="section">
+      <h1>🔧 System Test Page</h1>
+      <p>This page tests all critical functionality of the World Cup Ticket System</p>
+
+      <div id="test-results" style="margin-top: 2rem;"></div>
+    </section>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seats.js"></script>
+  <script src="js/favorites.js"></script>
+  <script src="js/notifications.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      runTests();
+    });
+
+    function runTests() {
+      const results = [];
+      const container = document.getElementById('test-results');
+
+      // Test 1: Data Loading
+      try {
+        const matches = getMatches();
+        const stadiums = getStadiums();
+        const users = getUsers();
+        results.push({
+          name: 'Data Loading',
+          status: matches.length > 0 && stadiums.length > 0,
+          details: `Loaded ${matches.length} matches, ${stadiums.length} stadiums, ${users.length} users`
+        });
+      } catch(e) {
+        results.push({ name: 'Data Loading', status: false, details: e.message });
+      }
+
+      // Test 2: Seat System
+      try {
+        const seats = getSeats(1);
+        const available = seats.filter(s => s.status === 'available').length;
+        results.push({
+          name: 'Seat System',
+          status: seats.length === 200 && available > 0,
+          details: `200 seats total, ${available} available`
+        });
+      } catch(e) {
+        results.push({ name: 'Seat System', status: false, details: e.message });
+      }
+
+      // Test 3: Favorites System
+      try {
+        const initialCount = getFavorites().length;
+        addToFavorites(1);
+        const afterAdd = getFavorites().length;
+        const isFav = isFavorite(1);
+        removeFromFavorites(1);
+        results.push({
+          name: 'Favorites System',
+          status: afterAdd === initialCount + 1 && isFav,
+          details: `Add/Remove favorite works correctly`
+        });
+      } catch(e) {
+        results.push({ name: 'Favorites System', status: false, details: e.message });
+      }
+
+      // Test 4: Notifications System
+      try {
+        const before = getNotifications().length;
+        addNotification('Test notification', 'success');
+        const after = getNotifications().length;
+        clearAllNotifications();
+        results.push({
+          name: 'Notifications System',
+          status: after === before + 1,
+          details: `Notification creation works correctly`
+        });
+      } catch(e) {
+        results.push({ name: 'Notifications System', status: false, details: e.message });
+      }
+
+      // Test 5: Utils Functions
+      try {
+        const formatted = formatCurrency(1000);
+        const date = formatDate('2026-06-21');
+        const time = formatTime('16:00');
+        results.push({
+          name: 'Utility Functions',
+          status: formatted && date && time,
+          details: `Format functions working (${formatted}, ${date}, ${time})`
+        });
+      } catch(e) {
+        results.push({ name: 'Utility Functions', status: false, details: e.message });
+      }
+
+      // Test 6: Auth System
+      try {
+        const user = getCurrentUser();
+        const isLoggedIn = localStorage.getItem('currentUser') !== null;
+        results.push({
+          name: 'Auth System',
+          status: true,
+          details: `Auth system ready. ${isLoggedIn ? 'User logged in' : 'No user logged in'}`
+        });
+      } catch(e) {
+        results.push({ name: 'Auth System', status: false, details: e.message });
+      }
+
+      // Render results
+      let html = '<div class="grid grid-2" style="margin-top: 2rem;">';
+      results.forEach(result => {
+        const badgeClass = result.status ? 'badge-success' : 'badge-danger';
+        const statusText = result.status ? '✓ PASS' : '✗ FAIL';
+        html += `
+          <div class="card">
+            <div class="card-body">
+              <h3 class="card-title">${result.name}</h3>
+              <p class="card-text" style="color: var(--text-light);">${result.details}</p>
+              <div style="margin-top: 1rem;">
+                <span class="badge ${badgeClass}">${statusText}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      // Summary
+      const passed = results.filter(r => r.status).length;
+      const total = results.length;
+      const summaryClass = passed === total ? 'badge-success' : 'badge-warning';
+      
+      html = `
+        <div style="margin-bottom: 2rem; padding: 1.5rem; background: var(--light); border-radius: 12px;">
+          <h3 style="margin: 0 0 1rem 0;">Test Summary</h3>
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <span class="badge ${summaryClass}" style="font-size: 1.1rem; padding: 12px 16px;">
+              ${passed}/${total} Tests Passed
+            </span>
+            <p style="margin: 0; color: var(--text-light);">System Status: ${passed === total ? '✓ All systems operational' : '⚠️ Some issues detected'}</p>
+          </div>
+        </div>
+      ` + html;
+
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

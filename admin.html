@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ Admin Panel 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="dashboard.html">My Dashboard</a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Admin Stats -->
+    <section class="section">
+      <h1>Dashboard Statistics</h1>
+      <div id="admin-stats" class="admin-stats"></div>
+    </section>
+
+    <!-- Add Match Section -->
+    <section class="section admin-section">
+      <h2>Add New Match</h2>
+      <form id="add-match-form" onsubmit="addNewMatch(event)" class="admin-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="home-team">Home Team</label>
+            <input type="text" id="home-team" required>
+          </div>
+          <div>
+            <label for="away-team">Away Team</label>
+            <input type="text" id="away-team" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="match-date">Date</label>
+            <input type="date" id="match-date" required>
+          </div>
+          <div>
+            <label for="match-time">Time</label>
+            <input type="time" id="match-time" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="stadium-id">Stadium</label>
+            <select id="stadium-id" required></select>
+          </div>
+          <div>
+            <label for="match-price">Price ($)</label>
+            <input type="number" id="match-price" min="10" step="10" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Add Match</button>
+      </form>
+    </section>
+
+    <!-- Add Stadium Section -->
+    <section class="section admin-section">
+      <h2>Add New Stadium</h2>
+      <form id="add-stadium-form" onsubmit="addNewStadium(event)" class="admin-form">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="stadium-name">Stadium Name</label>
+            <input type="text" id="stadium-name" required>
+          </div>
+          <div>
+            <label for="stadium-city">City</label>
+            <input type="text" id="stadium-city" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="stadium-country">Country</label>
+            <input type="text" id="stadium-country" required>
+          </div>
+          <div>
+            <label for="stadium-capacity">Capacity</label>
+            <input type="number" id="stadium-capacity" min="10000" step="1000" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Add Stadium</button>
+      </form>
+    </section>
+
+    <!-- All Matches -->
+    <section class="section admin-section">
+      <h2>All Matches</h2>
+      <div id="all-matches">
+        <p>Loading...</p>
+      </div>
+    </section>
+
+    <!-- All Stadiums -->
+    <section class="section admin-section">
+      <h2>All Stadiums</h2>
+      <div id="all-stadiums">
+        <p>Loading...</p>
+      </div>
+    </section>
+
+    <!-- All Bookings -->
+    <section class="section admin-section">
+      <h2>All Bookings</h2>
+      <div id="all-bookings">
+        <p>Loading...</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      requireAdmin();
+      checkAuth();
+      initModalClosers();
+      displayAdminStats();
+      populateStadiumSelect();
+      displayAllMatches();
+      displayAllStadiums();
+      displayAllBookings();
+    });
+  </script>
+</body>
+</html>

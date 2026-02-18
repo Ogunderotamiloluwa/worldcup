@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart Summary - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .cart-hero {
+      background: linear-gradient(135deg, #FF9500 0%, #FFB84D 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+    }
+
+    .cart-hero h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-container {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .cart-items-section {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    body.dark-mode .cart-items-section {
+      background: #2C2C2E;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--text-light);
+    }
+
+    .empty-cart .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .cart-item-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      background: #f9f9f9;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .cart-item-card {
+      background: #3A3A3C;
+      border-color: #545456;
+    }
+
+    .cart-item-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .cart-item-details {
+      flex: 1;
+    }
+
+    .cart-item-match {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-item-seat-info {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .seat-detail {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .seat-detail-label {
+      color: var(--text-light);
+    }
+
+    .seat-detail-value {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .cart-item-price {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--success);
+      margin: 0 2rem;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .delete-btn {
+      background: rgba(255, 59, 48, 0.2);
+      color: #FF3B30;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 59, 48, 0.35);
+      transform: scale(1.05);
+    }
+
+    .delete-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cart-summary-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    body.dark-mode .cart-summary-card {
+      background: #2C2C2E;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    body.dark-mode .summary-row {
+      border-bottom-color: #545456;
+    }
+
+    .summary-row:last-child {
+      border-bottom: none;
+    }
+
+    .summary-label {
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .total-row {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .action-btn {
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .action-btn-primary {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      box-shadow: 0 4px 16px rgba(52, 199, 89, 0.3);
+    }
+
+    .action-btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(52, 199, 89, 0.4);
+    }
+
+    .action-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .action-btn-secondary {
+      background: rgba(0, 122, 255, 0.1);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .action-btn-secondary:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .match-info-badge {
+      display: inline-block;
+      background: var(--light);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 1rem;
+    }
+
+    body.dark-mode .match-info-badge {
+      background: #424245;
+    }
+
+    @media (max-width: 1024px) {
+      .cart-container {
+        grid-template-columns: 1fr;
+      }
+
+      .cart-summary-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .cart-item-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .cart-item-price {
+        margin: 1rem 0 0 0;
+        text-align: left;
+      }
+
+      .action-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="cart-hero">
+      <h1>🛒 Cart Summary</h1>
+      <p>Review your selected seats before checkout</p>
+    </section>
+
+    <section class="section">
+      <div class="cart-container">
+        <!-- Cart Items Section -->
+        <div class="cart-items-section">
+          <h2>📋 Your Selected Seats</h2>
+          <div id="cart-items-container">
+            <div class="empty-cart">
+              <div class="empty-icon">🛒</div>
+              <h3>Your cart is empty</h3>
+              <p>No seats selected yet</p>
+              <a href="matches.html" class="btn-primary" style="display: inline-block; margin-top: 1rem;">Browse Matches</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cart Summary Card -->
+        <div class="cart-summary-card">
+          <h3>💰 Order Summary</h3>
+          
+          <div id="summary-content">
+            <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+              <p>No items in cart</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      updateAuthUI();
+      initModalClosers();
+      loadCartSummary();
+      initCartBadge();  // Initialize cart badge
+    });
+
+    function loadCartSummary() {
+      // Get booking data from sessionStorage
+      const pendingBooking = sessionStorage.getItem('pendingBooking');
+      
+      if (!pendingBooking) {
+        displayEmptyCart();
+        return;
+      }
+
+      const booking = JSON.parse(pendingBooking);
+      const match = getMatch(booking.matchId);
+      const seats = getSeats(booking.matchId);
+      
+      if (!match) {
+        displayEmptyCart();
+        return;
+      }
+
+      const selectedSeats = seats.filter(s => booking.seatIds.includes(s.id));
+      displayCartItems(booking.matchId, match, selectedSeats, booking.totalPrice);
+    }
+
+    function displayEmptyCart() {
+      const cartContainer = document.getElementById('cart-items-container');
+      const summaryContainer = document.getElementById('summary-content');
+
+      cartContainer.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-icon">🛒</div>
+          <h3>Your cart is empty</h3>
+          <p>No seats selected yet</p>
+          <a href="matches.html" class="btn-primary" style="display: inline-block; margin-top: 1rem;">Browse Matches</a>
+        </div>
+      `;
+
+      summaryContainer.innerHTML = `
+        <div style="text-align: center; padding: 2rem; color: var(--text-light);">
+          <p>No items in cart</p>
+        </div>
+      `;
+    }
+
+    function displayCartItems(matchId, match, selectedSeats, totalPrice) {
+      const cartContainer = document.getElementById('cart-items-container');
+      const stadium = getStadium(match.stadiumId);
+      
+      let html = `<div class="match-info-badge">
+        <strong>${match.homeTeam} vs ${match.awayTeam}</strong> | ${stadium.name}
+      </div>`;
+
+      selectedSeats.forEach((seat, index) => {
+        html += `
+          <div class="cart-item-card">
+            <div class="cart-item-details">
+              <div class="cart-item-match">Seat ${seat.row}-${seat.col}</div>
+              <div class="cart-item-seat-info">
+                <div class="seat-detail">
+                  <span class="seat-detail-label">Section:</span>
+                  <span class="seat-detail-value">${seat.section}</span>
+                </div>
+                <div class="seat-detail">
+                  <span class="seat-detail-label">Row:</span>
+                  <span class="seat-detail-value">${seat.row}</span>
+                </div>
+              </div>
+            </div>
+            <div class="cart-item-price">${formatCurrency(seat.price)}</div>
+            <button class="delete-btn" onclick="deleteSeatFromCart(${matchId}, ${seat.id})">
+              🗑️ Delete
+            </button>
+          </div>
+        `;
+      });
+
+      cartContainer.innerHTML = html;
+      displaySummary(selectedSeats.length, totalPrice);
+    }
+
+    function displaySummary(seatCount, totalPrice) {
+      const summaryContainer = document.getElementById('summary-content');
+      
+      const pricePerSeat = seatCount > 0 ? totalPrice / seatCount : 0;
+      
+      let html = `
+        <div class="summary-row">
+          <span class="summary-label">Number of Seats:</span>
+          <span class="summary-value">${seatCount}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Price per Seat:</span>
+          <span class="summary-value">${formatCurrency(pricePerSeat)}</span>
+        </div>
+        <div class="total-row">
+          <span>Total Amount</span>
+          <span>${formatCurrency(totalPrice)}</span>
+        </div>
+        <div class="action-buttons">
+          <button class="action-btn action-btn-primary" onclick="proceedToCheckout()">
+            ✓ Proceed to Checkout
+          </button>
+          <button class="action-btn action-btn-secondary" onclick="goBackToSeats()">
+            ← Back to Seats
+          </button>
+        </div>
+      `;
+
+      summaryContainer.innerHTML = html;
+    }
+
+    window.deleteSeatFromCart = function(matchId, seatId) {
+      if (!confirm('Remove this seat from cart?')) {
+        return;
+      }
+
+      let booking = JSON.parse(sessionStorage.getItem('pendingBooking'));
+      if (!booking) return;
+
+      // Remove the seat
+      booking.seatIds = booking.seatIds.filter(id => id !== seatId);
+
+      // Update seat status in localStorage
+      const seats = getSeats(matchId);
+      const seatToRemove = seats.find(s => s.id === seatId);
+      if (seatToRemove) {
+        seatToRemove.status = 'available';
+      }
+      updateSeats(matchId, seats);
+
+      if (booking.seatIds.length === 0) {
+        // No seats left, clear the cart
+        sessionStorage.removeItem('pendingBooking');
+        showToast('Cart is now empty', 'info');
+        displayEmptyCart();
+      } else {
+        // Recalculate total price
+        const selectedSeats = seats.filter(s => booking.seatIds.includes(s.id));
+        booking.totalPrice = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+        
+        sessionStorage.setItem('pendingBooking', JSON.stringify(booking));
+        showToast('Seat removed from cart', 'success');
+        loadCartSummary();
+      }
+    };
+
+    function updateSeats(matchId, seatsArray) {
+      const data = getLocalStorageData();
+      const matchIndex = data.matches.findIndex(m => m.id === matchId);
+      if (matchIndex !== -1) {
+        data.matches[matchIndex].seats = seatsArray;
+        localStorage.setItem('worldCupData', JSON.stringify(data));
+      }
+    }
+
+    function proceedToCheckout() {
+      const pendingBooking = sessionStorage.getItem('pendingBooking');
+      if (!pendingBooking) {
+        showToast('Cart is empty', 'error');
+        return;
+      }
+
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        showToast('Please login to proceed', 'error');
+        openLoginModal();
+        return;
+      }
+
+      window.location.href = 'booking.html';
+    }
+
+    function goBackToSeats() {
+      const booking = JSON.parse(sessionStorage.getItem('pendingBooking'));
+      if (booking) {
+        window.location.href = `match-details.html?id=${booking.matchId}`;
+      } else {
+        window.location.href = 'matches.html';
+      }
+    }
+  </script>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <input type="text" id="register-name" placeholder="Full Name" required>
+        <input type="email" id="register-email" placeholder="Email" required>
+        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="openLoginModal()">Login here</a></p>
+    </div>
+  </div>
+</body>
+</html>

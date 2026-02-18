@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matches - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .matches-hero {
+      background: linear-gradient(135deg, #007AFF 0%, #667eea 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+    }
+
+    .matches-hero h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .filter-container {
+      background: white;
+      padding: 2rem;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    body.dark-mode .filter-container {
+      background: #2C2C2E;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-group label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .filter-group input,
+    .filter-group select {
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .filter-group input:focus,
+    .filter-group select:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .clear-filters {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 10px 20px;
+      background: var(--light);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .clear-filters:hover {
+      background: var(--border);
+    }
+
+    .match-count {
+      padding: 1rem 2rem;
+      background: var(--light);
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    body.dark-mode .match-count {
+      background: #424245;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="matches-hero">
+      <h1>🏆 World Cup 2026 Matches</h1>
+      <p>Browse all 64 matches and book your tickets now</p>
+    </section>
+
+    <section class="section">
+      <!-- Advanced Filters -->
+      <div class="filter-container">
+        <div class="filter-group">
+          <label>🔍 Search Teams/Stadium</label>
+          <input type="text" id="search-input" placeholder="e.g., Argentina, Lusail..." onkeyup="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label>📅 Filter by Date</label>
+          <select id="date-filter" onchange="applyFilters()">
+            <option value="">All Dates</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>🏟️ Filter by Stadium</label>
+          <select id="stadium-filter" onchange="applyFilters()">
+            <option value="">All Stadiums</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>
+
+      <!-- Match Count -->
+      <div class="match-count" id="match-count"></div>
+
+      <!-- Matches Grid -->
+      <div id="matches-container" class="grid grid-2"></div>
+    </section>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/favorites.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      initModalClosers();
+      populateFilters();
+      displayMatches(getMatches());
+      initCartBadge();  // Initialize cart badge
+    });
+
+    function populateFilters() {
+      const matches = getMatches();
+      
+      // Populate dates
+      const dates = getUniqueDates(matches);
+      let dateHtml = '<option value="">All Dates</option>';
+      dates.forEach(date => {
+        dateHtml += `<option value="${date}">${formatDate(date)}</option>`;
+      });
+      document.getElementById('date-filter').innerHTML = dateHtml;
+
+      // Populate stadiums
+      const stadiums = getStadiums();
+      let stadiumHtml = '<option value="">All Stadiums</option>';
+      stadiums.forEach(stadium => {
+        stadiumHtml += `<option value="${stadium.id}">${stadium.name}</option>`;
+      });
+      document.getElementById('stadium-filter').innerHTML = stadiumHtml;
+    }
+
+    function applyFilters() {
+      const searchQuery = document.getElementById('search-input').value;
+      const selectedDate = document.getElementById('date-filter').value;
+      const selectedStadium = document.getElementById('stadium-filter').value;
+
+      let matches = getMatches();
+
+      // Apply search
+      if (searchQuery) {
+        matches = searchMatches(searchQuery);
+      }
+
+      // Apply filters
+      if (selectedDate) {
+        matches = matches.filter(m => m.date === selectedDate);
+      }
+
+      if (selectedStadium) {
+        matches = matches.filter(m => m.stadiumId === parseInt(selectedStadium));
+      }
+
+      // Sort by date
+      matches = sortByDate(matches);
+
+      displayMatches(matches);
+    }
+
+    function clearAllFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('date-filter').value = '';
+      document.getElementById('stadium-filter').value = '';
+      displayMatches(getMatches());
+    }
+
+    function displayMatches(matches) {
+      const container = document.getElementById('matches-container');
+      const countContainer = document.getElementById('match-count');
+
+      if (!matches || matches.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem; color: var(--text-light);">No matches found. Try adjusting your filters.</p>';
+        countContainer.innerHTML = '🔍 No matches found';
+        return;
+      }
+
+      countContainer.innerHTML = `📊 Showing <strong>${matches.length}</strong> out of 64 matches`;
+
+      let html = '';
+      matches.forEach(match => {
+        html += createMatchCard(match);
+      });
+
+      container.innerHTML = html;
+    }
+  </script>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Login</h2>
+        <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <input type="email" id="login-email" placeholder="Email" required>
+        <input type="password" id="login-password" placeholder="Password" required>
+        <button type="submit" class="btn-primary">Login</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Don't have an account? <a href="#" onclick="openRegisterModal()">Register here</a></p>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div id="register-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Account</h2>
+        <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+      </div>
+      <form id="register-form" onsubmit="handleRegister(event)">
+        <input type="text" id="register-name" placeholder="Full Name" required>
+        <input type="email" id="register-email" placeholder="Email" required>
+        <input type="password" id="register-password" placeholder="Password (min 6 chars)" required>
+        <button type="submit" class="btn-primary">Register</button>
+      </form>
+      <p style="text-align: center; margin-top: 1rem;">Already have an account? <a href="#" onclick="openLoginModal()">Login here</a></p>
+    </div>
+  </div>
+</body>
+</html>

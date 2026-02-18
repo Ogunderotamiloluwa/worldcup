@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stadiums - World Cup Tickets</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .stadiums-hero {
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      border-radius: 20px;
+    }
+
+    .stadiums-hero h1 {
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+
+    .stadium-card-enhanced {
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.dark-mode .stadium-card-enhanced {
+      background: #2C2C2E;
+    }
+
+    .stadium-card-enhanced:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+    }
+
+    .stadium-image {
+      width: 100%;
+      height: 220px;
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stadium-image::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: move 20s linear infinite;
+    }
+
+    @keyframes move {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+
+    .stadium-info {
+      padding: 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stadium-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .stadium-location {
+      color: var(--text-light);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stadium-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .detail-item {
+      padding: 1rem;
+      background: var(--light);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    body.dark-mode .detail-item {
+      background: #424245;
+    }
+
+    .detail-label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-bottom: 0.3rem;
+    }
+
+    .detail-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stadium-button {
+      margin-top: auto;
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #34C759 0%, #50E3C2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .stadium-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(52,199,89,0.3);
+    }
+
+    .matches-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .matches-modal.active {
+      display: flex;
+    }
+
+    .matches-modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    body.dark-mode .matches-modal-content {
+      background: #2C2C2E;
+    }
+
+    .matches-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .matches-modal-header h2 {
+      margin: 0;
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-light);
+      transition: color 0.3s;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--text);
+    }
+
+    .match-item-modal {
+      background: var(--light);
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--primary);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    body.dark-mode .match-item-modal {
+      background: #424245;
+    }
+
+    .match-item-modal:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .match-item-modal:last-child {
+      margin-bottom: 0;
+    }
+
+    .match-teams {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    .match-details-modal {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    .match-details-modal span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .match-item-modal:hover .match-teams {
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="navbar-brand">⚽ World Cup Tickets 2026</div>
+    <div class="navbar-nav">
+      <a href="index.html">Home</a>
+      <a href="matches.html">Matches</a>
+      <a href="favorites.html">❤️ Favorites</a>
+      <a href="stadiums.html">Stadiums</a>
+      <a href="cart-summary.html" style="position: relative; display: flex; align-items: center; gap: 0.5rem;">
+        🛒 Cart <span id="navbar-cart-badge" style="background: #FF3B30; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; min-width: 20px;">0</span>
+      </a>
+      <button class="dark-mode-toggle" onclick="toggleDarkMode(); updateAuthUI();">🌙</button>
+    </div>
+    <div id="auth-container"></div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <!-- Hero Section -->
+    <section class="stadiums-hero">
+      <h1>🏟️ World Cup Stadiums</h1>
+      <p>Explore the venues hosting the greatest football tournament</p>
+    </section>
+
+    <section class="section">
+      <div id="stadiums-container" class="grid grid-2"></div>
+    </section>
+  </div>
+
+  <!-- Matches Modal -->
+  <div id="matches-modal" class="matches-modal">
+    <div class="matches-modal-content">
+      <div class="matches-modal-header">
+        <h2 id="modal-stadium-name">Stadium Matches</h2>
+        <button class="modal-close-btn" onclick="closeMatchesModal()">✕</button>
+      </div>
+      <div id="matches-list"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      checkAuth();
+      initModalClosers();
+      displayStadiums();
+      initCartBadge();  // Initialize cart badge
+    });
+
+    function displayStadiums() {
+      const stadiums = getStadiums();
+      const container = document.getElementById('stadiums-container');
+
+      if (!stadiums || stadiums.length === 0) {
+        container.innerHTML = '<p>No stadiums available</p>';
+        return;
+      }
+
+      const gradients = [
+        'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+        'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+        'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+        'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+      ];
+
+      let html = '';
+      stadiums.forEach((stadium, index) => {
+        const matchesInStadium = getMatches().filter(m => m.stadiumId === stadium.id);
+        const gradient = gradients[index % gradients.length];
+        
+        html += `
+          <div class="stadium-card-enhanced">
+            <div class="stadium-image" style="background: ${gradient};">
+              ${stadium.initials || stadium.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="stadium-info">
+              <div class="stadium-name">${stadium.name}</div>
+              <div class="stadium-location">
+                📍 ${stadium.city}, ${stadium.country}
+              </div>
+              <div class="stadium-details">
+                <div class="detail-item">
+                  <div class="detail-label">Capacity</div>
+                  <div class="detail-value">${formatNumber(stadium.capacity)}</div>
+                </div>
+                <div class="detail-item">
+                  <div class="detail-label">Matches</div>
+                  <div class="detail-value">${matchesInStadium.length}</div>
+                </div>
+              </div>
+              <button onclick="showMatches(${stadium.id})" class="stadium-button">
+                View Matches →
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function showMatches(stadiumId) {
+      const matches = getMatches().filter(m => m.stadiumId === stadiumId);
+      const stadium = getStadium(stadiumId);
+      
+      document.getElementById('modal-stadium-name').textContent = `🏆 ${stadium.name}`;
+      
+      let matchesHtml = '';
+      if (matches.length === 0) {
+        matchesHtml = '<p style="text-align: center; color: var(--text-light);">No matches scheduled at this stadium</p>';
+      } else {
+        matches.forEach(match => {
+          matchesHtml += `
+            <div class="match-item-modal" onclick="goToMatch(${match.id})">
+              <div class="match-teams">${match.homeTeam} vs ${match.awayTeam}</div>
+              <div class="match-details-modal">
+                <span>📅 ${formatDate(match.date)}</span>
+                <span>⏰ ${formatTime(match.time)}</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+      
+      document.getElementById('matches-list').innerHTML = matchesHtml;
+      document.getElementById('matches-modal').classList.add('active');
+    }
+
+    function closeMatchesModal() {
+      document.getElementById('matches-modal').classList.remove('active');
+    }
+
+    function goToMatch(matchId) {
+      sessionStorage.setItem('selectedMatchId', matchId);
+      window.location.href = 'matches.html';
+    }
+
+    // Close modal on background click
+    document.getElementById('matches-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeMatchesModal();
+      }
+    });
+  </script>
+</body>
+</html>
